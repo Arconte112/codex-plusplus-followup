@@ -7,7 +7,8 @@ The tweak adds a settings page under Tweaks -> Follow-up. The editable prompt
 controls when follow-ups should appear. The JSON contract is locked and synced
 after the prompt into:
 
-`C:\Users\raini\.codex\AGENTS.md`
+`$CODEX_HOME/AGENTS.md` or the default Codex memory file under your home
+directory.
 
 The tweak only edits text between these markers:
 
