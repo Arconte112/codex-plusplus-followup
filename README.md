@@ -28,11 +28,19 @@ Windows: %APPDATA%\codex-plusplus\tweaks\co.Arconte112.followup
 The folder must contain `manifest.json`, `index.js`, and `README.md` at its
 top level.
 
+## Screenshots
+
+### Follow-up panel
+
+![Follow-up panel under an assistant message](assets/followup-panel.png)
+
+### Configuration page
+
+![Follow-up settings page](assets/configuration.png)
+
 ## Configuration
 
 Open Settings -> Tweaks -> Follow-up to configure the tweak.
-
-![Follow-up settings page](assets/configuration.png)
 
 ### Behavior
 
