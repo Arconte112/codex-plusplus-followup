@@ -32,6 +32,8 @@ top level.
 
 Open Settings -> Tweaks -> Follow-up to configure the tweak.
 
+![Follow-up settings page](assets/configuration.png)
+
 ### Behavior
 
 - **Enable Follow-up**: turns follow-up rendering on or off.
