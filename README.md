@@ -28,6 +28,31 @@ Windows: %APPDATA%\codex-plusplus\tweaks\co.Arconte112.followup
 The folder must contain `manifest.json`, `index.js`, and `README.md` at its
 top level.
 
+## Configuration
+
+Open Settings -> Tweaks -> Follow-up to configure the tweak.
+
+### Behavior
+
+- **Enable Follow-up**: turns follow-up rendering on or off.
+- **Show divider**: adds a thin separator above the Follow-up panel.
+- **Clickable items**: makes each follow-up row clickable. Clicking a row
+  inserts that prompt into the Codex composer.
+
+### Follow-up Instructions
+
+- **Sync AGENTS.md instruction**: keeps a managed instruction block in your
+  global Codex memory so Codex knows when and how to emit follow-up payloads.
+- **Editable prompt**: lets you write your own follow-up strategy. Use this to
+  control when follow-ups appear, how many items Codex should generate, what
+  kinds of continuations are useful, and what style they should follow.
+- **Apply to AGENTS.md**: writes the current editable prompt plus the locked
+  JSON contract into the managed memory block.
+- **Reset**: restores the default follow-up prompt and syncs it again.
+
+Only the editable prompt is meant to be customized. The JSON contract below it
+is locked because the renderer depends on that exact payload shape.
+
 The tweak only edits text between these markers:
 
 ```md
