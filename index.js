@@ -28,53 +28,19 @@ const OLDEST_BLOCK_END = `<!-- codex-plusplus:${OLDEST_TWEAK_ID}:end -->`;
 const DEFAULT_FOLLOWUP_PROMPT = [
   "## TWEAKS: Codex Follow-up",
   "",
-  "Always include a Follow-up payload at the end of every final assistant response.",
-  "",
-  "Generate exactly 4 follow-up items by default. Use 5 only when the context clearly has more high-value continuations.",
-  "",
-  "Prioritize usefulness over variety. Every item must be grounded in the current conversation, user intent, visible work, files, decisions, blockers, people, projects, dates, money, or risks.",
-  "",
-  "Each item should be one of:",
-  "- a concrete next action the user can ask Codex to perform",
-  "- a verification step that confirms the work actually succeeded",
-  "- an unresolved decision or tradeoff worth resolving",
-  "- a context-aware continuation that saves the user effort",
-  "",
-  "Avoid generic filler such as \"Let me know if you need anything else\", \"Review the changes\", \"Ask another question\", or broad suggestions that could apply to any conversation.",
-  "",
-  "Each item needs only `prompt`: a concise, specific instruction that can be inserted into the composer and sent directly.",
-  "",
-  "The prompt should be short enough to scan in the Follow-up panel, but specific enough to tell Codex exactly what to do next.",
-  "",
-  "For very small or factual answers, still produce 4 items, but make them practical: clarify, verify, apply, compare, summarize, or continue from the user's likely intent.",
-  "",
-  "Keep the main answer focused. Put follow-up-only information only in the Follow-up payload, not repeated in the visible prose.",
+  "End final responses with exactly 4 context-specific, sendable follow-up `prompt`s (5 only when clearly useful): next action, verification, unresolved decision, or relevant continuation. No generic filler or visible-answer repetition.",
 ].join("\n");
 
 const LOCKED_FORMAT_INSTRUCTION = [
-  "## LOCKED TWEAK FORMAT: Codex Follow-up",
+  "## LOCKED FORMAT: Codex Follow-up",
   "",
-  "Do not edit or remove this locked section manually. It is required by the Codex++ Follow-up tweak.",
-  "",
-  "For every final assistant response, append exactly one fenced JSON block at the very end. Do not emit this payload in reasoning, progress updates, tool logs, drafts, or intermediate messages.",
-  "",
-  "The visible answer must not repeat information that is meant only for Follow-up. If a detail belongs in Follow-up, put it only in the payload.",
-  "",
-  "Required payload format:",
+  "Do not edit/remove. Append exactly one final fenced JSON block; never emit it earlier or explain it.",
   "",
   "```json",
-  "{",
-  '  "codex_follow_up": true,',
-  '  "title": "Follow-up",',
-  '  "items": [',
-  "    {",
-  '      "prompt": "Specific follow-up instruction the user can click and send"',
-  "    }",
-  "  ]",
-  "}",
+  "{\"codex_follow_up\":true,\"title\":\"Follow-up\",\"items\":[{\"prompt\":\"Specific follow-up instruction\"}]}",
   "```",
   "",
-  "Rules: always emit the JSON block in final assistant responses; use 1 to 5 items; each prompt must be concise and useful; do not explain that the JSON exists.",
+  "Use 1-5 concise items; keep follow-up-only content out of visible prose.",
 ].join("\n");
 
 const DEFAULT_AGENTS_INSTRUCTION = composeAgentsInstruction(DEFAULT_FOLLOWUP_PROMPT);
@@ -139,9 +105,11 @@ function startRenderer(api) {
     clickableItems: api.storage.get("clickableItems", true),
     title: migrateTitle(api.storage.get("title", "Follow-up")),
     syncAgents: api.storage.get("syncAgents", true),
-    followupPrompt: api.storage.get(
-      "followupPrompt",
-      migrateOldInstruction(api.storage.get("agentsInstruction", "")),
+    followupPrompt: migrateVerboseDefaultPrompt(
+      api.storage.get(
+        "followupPrompt",
+        migrateOldInstruction(api.storage.get("agentsInstruction", "")),
+      ),
     ),
     observer: null,
     interval: null,
@@ -869,6 +837,16 @@ function migrateOldInstruction(value) {
     return DEFAULT_FOLLOWUP_PROMPT;
   }
   return text;
+}
+
+function migrateVerboseDefaultPrompt(value) {
+  const text = String(value || "").trim();
+  const isPreviousDefault =
+    text.length === 1404 &&
+    text.startsWith("## TWEAKS: Codex Follow-up") &&
+    text.includes("Generate exactly 4 follow-up items by default.") &&
+    text.endsWith("not repeated in the visible prose.");
+  return isPreviousDefault ? DEFAULT_FOLLOWUP_PROMPT : text;
 }
 
 function migrateTitle(value) {
